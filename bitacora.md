@@ -188,3 +188,20 @@ En esta tabla, una venta válida tiene cantidad mayor que cero. El guion signifi
 | topProductosPorValor | Pares producto–ingreso | Primeros k tras ordenar | Pares a nombres | Ingresos calculados por valorPorProducto | Por producto antes de ordenar |
 
 El ranking ordena una copia por ingreso descendente y toma los primeros k. Con los datos originales, Huila suma 294.000 pesos (84.000 + 42.000 + 168.000) y ocupa el primer puesto. El verificador toma una instantánea de las ventas y comprueba el contenido y el orden al terminar.
+
+## 5. Reporte y depuración (MiniReto 4)
+
+**ventasDelDia** recorre las ventas, filtra por igualdad de fecha y devuelve los registros coincidentes. Conserva sus campos y orden. La acumulación y agrupación se hacen después, en los indicadores del reporte.
+
+| Paso | Bogotá aparece dos veces | Ticket promedio de un día vacío |
+|---|---|---|
+| Síntoma | Una agrupación directa crea dos claves para la misma ciudad. | Al calcular el ticket de forma directa se imprime NaN. |
+| Entrada de prueba | Venta 2 y una copia con ciudad `" bogotá "`, ambas por 26.000 pesos. | Filtrar por `2026-09-07` devuelve un arreglo vacío. |
+| Hipótesis | El espacio y las mayúsculas alteran la clave del diccionario. | El divisor es cero. |
+| Prueba | Registrar las claves crudas y ejecutar totalPorCiudad sobre el mismo par. | Registrar el número de ventas, el cociente directo y el resultado de promedioPorVenta. |
+| Causa observada | Las claves crudas fueron `"Bogotá"` y `" bogotá "`. | El conteo fue 0 y el cociente 0 / 0 dio NaN. |
+| Corrección verificada | Normalizar antes de agrupar dio una sola clave, `bogotá`, con 52.000 pesos. | El promedio comprueba el conteo y devuelve 0. El día con ventas, 2026-09-01, dio 55.000 pesos. |
+
+Estas reproducciones usan entradas de prueba y expresiones aisladas. El conjunto original ya trae la variante en minúsculas de Medellín. El verificador conserva ambos casos de regresión.
+
+Para reproducir las comprobaciones, ejecutar `node src/verificar.js`. Para ver los resultados con formato en pesos, ejecutar `node src/reporte.js`.

@@ -35,3 +35,11 @@ comparar("top 3 por ingresos", a.topProductosPorValor(ventas, 3),
     ["Origen Huila 500 g", "Origen Sierra 500 g", "Prensa francesa"]);
 comparar("venta de mayor valor", a.ventaMayorValor(ventas), ventas[9]);
 comparar("orden y contenido originales", JSON.stringify(ventas), copia);
+
+const diaConVentas = a.ventasDelDia(ventas, "2026-09-01");
+const diaVacio = a.ventasDelDia(ventas, "2026-09-07");
+comparar("IDs del día con ventas", diaConVentas.map(venta => venta.id), [1, 2]);
+comparar("ticket del día con ventas", a.promedioPorVenta(diaConVentas), 55000);
+comparar("día vacío", diaVacio, []);
+comparar("ticket del día vacío", a.promedioPorVenta(diaVacio), 0);
+comparar("datos intactos después del filtro diario", JSON.stringify(ventas), copia);
