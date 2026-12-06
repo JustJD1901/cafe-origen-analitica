@@ -47,7 +47,7 @@
 FUNCIÓN totalVendido(ventas)
     total ← 0                               // valor inicial
     PARA CADA venta EN ventas               // qué recorro
-        total ← total + valorVenta(venta)   // qué acumulo
+        SI venta.cantidad > 0: total ← total + valorVenta(venta)   // qué acumulo
     DEVOLVER total
 ```
 
@@ -57,7 +57,7 @@ FUNCIÓN totalVendido(ventas)
 FUNCIÓN totalUnidades(ventas)
     total ← 0                            // valor inicial
     PARA CADA venta EN ventas            // qué recorro
-        total ← total + venta.cantidad   // qué acumulo
+        SI venta.cantidad > 0: total ← total + venta.cantidad   // qué acumulo
     DEVOLVER total
 ```
 
@@ -68,6 +68,7 @@ FUNCIÓN ventaMayorValor(ventas)
     mayorVenta ← nulo                                      // valor inicial (la venta más alta)
     mayorValor ← nulo                                      // valor inicial (su valor)
     PARA CADA venta EN ventas                              // qué recorro
+        SI venta.cantidad <= 0: CONTINUAR
         valorActual ← valorVenta(venta)
         SI mayorVenta es nulo O valorActual > mayorValor   // condición
             mayorValor ← valorActual                       // qué acumulo: el valor más alto hasta ahora
@@ -166,17 +167,24 @@ Al terminar el ciclo: `totalVendido(arr)` = 84000 + 42000 + 135000 + 95000 = 356
 
 ---
 
-## 4. Del ciclo al método: Preguntas de transformación y agrupación (Minirreto 3)
+## 4. Del ciclo al método (MiniReto 3)
 
-- **¿Qué filtro? (`.filter`)**:
-- **¿Qué transformo? (`.map`)**:
-- **¿Qué reduzco / acumulo? (`.reduce`)**:
-- **¿Cómo agrupo en un diccionario?**:
-- **¿Cómo ordeno sin modificar el arreglo original? (`.sort`)**:
+En esta tabla, una venta válida tiene cantidad mayor que cero. El guion significa que la función no realiza esa operación.
 
----
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+|---|---|---|---|---|---|
+| valorVenta | Una venta | — | Cantidad × precio | — | — |
+| totalVendido / totalVendidoM | Ventas | Válidas | Valor de cada venta | Pesos desde 0 | — |
+| totalUnidades / unidadesVendidasM | Ventas | Válidas | — | Unidades desde 0 | — |
+| ventaMayorValor | Ventas | Válidas | Valor para comparar | Registro con el mayor valor | — |
+| promedioPorVenta | Ventas | Válidas | Total dividido por el número de válidas | Pesos y número de ventas | — |
+| ventasDeCiudad / ventasPorCiudadM | Ventas | Ciudad buscada y cantidad válida | Ciudad normalizada y valor | Pesos de la ciudad | — |
+| normalizarCiudad | Un nombre | — | Quito espacios extremos, unifico Unicode y paso a minúsculas | — | — |
+| ventasValidas | Ventas | Válidas | — | — | — |
+| resumenVentas | Ventas | Válidas | ID, producto, ciudad normalizada y total | — | — |
+| totalPorCiudad | Resúmenes válidos | Ya filtrados | Ciudad normalizada | Pesos | Una clave por ciudad |
+| unidadesPorProducto | Ventas | Válidas | — | Unidades | Una clave por producto |
+| valorPorProducto | Resúmenes válidos | Ya filtrados | — | Pesos | Una clave por producto |
+| topProductosPorValor | Pares producto–ingreso | Primeros k tras ordenar | Pares a nombres | Ingresos calculados por valorPorProducto | Por producto antes de ordenar |
 
-## 5. Verificación del reporte y pureza de funciones (Minirreto 4)
-
-- **¿Cómo comprobaste que el arreglo `ventas` original no fue modificado?**:
-- **Comando para ejecutar el reporte**:
+El ranking ordena una copia por ingreso descendente y toma los primeros k. Con los datos originales, Huila suma 294.000 pesos (84.000 + 42.000 + 168.000) y ocupa el primer puesto. El verificador toma una instantánea de las ventas y comprueba el contenido y el orden al terminar.
