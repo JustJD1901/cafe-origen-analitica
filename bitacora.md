@@ -292,3 +292,58 @@ Los ciclos comparan todos los pares, así que esa parte es Θ(n²). Cuando dos c
 El reporte vuelve a comparar las compras cada vez que busca quién ha comprado más de una vez. Con el volumen que espera el marketplace, esa espera puede pasar de segundos a minutos o incluso horas. Conviene contar las compras de cada cliente en una sola revisión del historial.
 
 Para repetir la prueba, ejecutar `node src/verificar.js` y `node src/medir-recurrentes.js`.
+
+---
+
+## 8. Tiempo, memoria y cadenas (MiniReto 7)
+
+### Prueba con 10.000 ventas
+
+| Ciudad buscada | Total con la cadena | Total con una pasada | ¿Coinciden? |
+|---|---:|---:|---|
+| `" Medellín "` | 490.071.000 pesos | 490.071.000 pesos | Sí |
+
+Se pasó el mismo arreglo a ambas funciones. Al repetir la prueba el importe puede variar porque el generador cambia los registros.
+
+### Recorridos y arreglos
+
+| Versión | Recorridos | Arreglos intermedios | Tiempo | Espacio adicional |
+|---|---|---|---|---|
+| `totalCiudadCadena` | Dos sobre las n ventas (`map` y `filter`) y dos sobre las m coincidencias válidas (`map` y `reduce`). | 3: ventas normalizadas, ventas de la ciudad y valores. Sus tamaños son n, m y m. | O(n) | O(n) |
+| `totalCiudadUnaPasada` | Uno sobre las n ventas con `for...of`. | 0. La suma se actualiza en un acumulador. | O(n) | O(1) |
+
+La cadena visita 2n + 2m elementos, y m puede ser como máximo n. Eso da hasta 4n visitas. En Big O se elimina el factor constante, de modo que O(4n) se escribe O(n). Las dos versiones son lineales en tiempo y conservan cantidades distintas de memoria.
+
+### Espacio de las funciones del motor
+
+Se incluye la memoria del resultado y de los arreglos intermedios, sin contar el historial de entrada. Las longitudes de texto se tratan como acotadas. v es el número de ventas válidas, q las coincidencias por ciudad antes del filtro de cantidad, c las ciudades agrupadas, p los productos agrupados, d las ventas de una fecha y r los clientes recurrentes.
+
+| Función | Espacio | ¿Qué guarda? |
+|---|---|---|
+| `valorVenta` | O(1) | El importe de una venta. |
+| `primeraVenta` | O(1) | Acceso por índice, devuelve una referencia. |
+| `totalVendido` | O(1) | Un recorrido y un acumulador. |
+| `totalUnidades` | O(1) | Un recorrido y un acumulador. |
+| `ventaMayorValor` | O(1) | Un recorrido con una referencia al máximo. |
+| `ventasDeCiudad` | O(q), hasta O(n) | Recorre n y luego suma las q ventas guardadas. |
+| `promedioPorVenta` | O(1) | Cuenta válidas y, si las hay, hace otra pasada para sumar. |
+| `ventasValidas` | O(v), hasta O(n) | El filtro visita n elementos y conserva v referencias. |
+| `resumenVentas` | O(v), hasta O(n) | Filtra y crea un objeto por cada venta válida. |
+| `totalVendidoM` | O(v), hasta O(n) | Crea un filtro de válidas y lo reduce a una suma. |
+| `unidadesVendidasM` | O(v), hasta O(n) | Crea un filtro de válidas y lo reduce a un total de unidades. |
+| `ventasPorCiudadM` | O(q), hasta O(n) | Guarda coincidencias y filtra las válidas antes de sumar. |
+| `totalPorCiudad` | O(v + c), hasta O(n) | Crea resúmenes y un acumulador con c ciudades. |
+| `unidadesPorProducto` | O(v + p), hasta O(n) | Crea un filtro de válidas y un acumulador con p productos. |
+| `valorPorProducto` | O(v + p), hasta O(n) | Crea resúmenes y un acumulador con p productos. |
+| `topProductosPorValor` | O(v + p), hasta O(n) | Agrupa las ventas, copia y ordena p pares. La salida tiene como máximo p elementos. |
+| `ventasDelDia` | O(d), hasta O(n) | El filtro conserva las d coincidencias. |
+| `totalCiudadCadena` | O(n) | Crea tres arreglos intermedios, con n, m y m elementos. |
+| `totalCiudadUnaPasada` | O(1) | Recorre una vez y conserva un acumulador. |
+| `clientesRecurrentes` | O(r), hasta O(n) | El arreglo con los r códigos recurrentes. Los dos índices usan espacio constante. |
+| `normalizarCiudad` | O(1) respecto a n | Transforma un solo nombre de ciudad por llamada. |
+
+### Decisión
+
+Para calcular el total de una ciudad usaría `totalCiudadUnaPasada` en el motor. El ciclo deja juntos la condición y el acumulador, y la memoria adicional se mantiene constante al crecer el historial. Conservo `totalCiudadCadena` para reproducir la comparación. El reporte que devuelve el total de todas las ciudades usa `totalPorCiudad`.
+
+Para repetir la comparación, ejecutar `node src/medir-ciudad.js`.

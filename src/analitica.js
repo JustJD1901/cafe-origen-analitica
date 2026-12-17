@@ -128,6 +128,26 @@ function ventasDelDia(ventas, fecha) {
     return ventas.filter(venta => venta.fecha === fecha);
 }
 
+function totalCiudadCadena(ventas, ciudad) {
+    const buscada = normalizarCiudad(ciudad);
+    return ventas
+        .map(venta => ({ ...venta, ciudad: normalizarCiudad(venta.ciudad) }))
+        .filter(venta => venta.ciudad === buscada && venta.cantidad > 0)
+        .map(venta => valorVenta(venta))
+        .reduce((total, valor) => total + valor, 0);
+}
+
+function totalCiudadUnaPasada(ventas, ciudad) {
+    const buscada = normalizarCiudad(ciudad);
+    let total = 0;
+    for (const venta of ventas) {
+        if (venta.cantidad > 0 && normalizarCiudad(venta.ciudad) === buscada) {
+            total += valorVenta(venta);
+        }
+    }
+    return total;
+}
+
 function clientesRecurrentes(ventas) {
     const recurrentes = [];
     for (let i = 0; i < ventas.length; i++) {
@@ -142,7 +162,7 @@ function clientesRecurrentes(ventas) {
 }
 
 module.exports = {
-    clientesRecurrentes,
+    clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada,
     ventasDelDia, primeraVenta,
     valorVenta, totalVendido, totalUnidades, ventaMayorValor, ventasDeCiudad,
     promedioPorVenta, ventasValidas, resumenVentas, totalVendidoM, unidadesVendidasM,
