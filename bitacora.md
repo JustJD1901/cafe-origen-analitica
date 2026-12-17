@@ -233,3 +233,62 @@ El generador toma las fechas, ciudades, productos y precios de `datos.js`. Los p
 | `primeraVenta` | Una lectura de `ventas[0]`. | Sí. El conteo se queda en 1. | O(1) |
 
 Para repetir la prueba, ejecutar `node src/medir.js`. Los conteos registran visitas y comprobaciones del algoritmo. El tiempo de consola se analiza en el siguiente minirreto.
+
+---
+
+## 7. Clientes recurrentes (MiniReto 6)
+
+### Prueba con los datos del Día 1
+
+| Entrada | Resultado esperado | Resultado del programa |
+|---|---|---|
+| 12 registros de `src/datos.js` | C01, C02, C03 | C01, C02, C03 |
+
+La función reproduce la comparación por código de la rúbrica. La venta con cantidad cero pertenece a C06, que tiene un solo registro, así que ese caso borde no cambia el resultado de la prueba.
+
+### Traza con los primeros cinco registros
+
+| Índice externo i | Cliente | Clientes comparados en j | Comparaciones entre ventas | Recurrentes al terminar |
+|---:|---|---|---:|---|
+| 0 | C01 | C02, C03, C01, C04 | 4 | [C01] |
+| 1 | C02 | C03, C01, C04 | 3 | [C01] |
+| 2 | C03 | C01, C04 | 2 | [C01] |
+| 3 | C01 | C04 | 1 | [C01] |
+| 4 | C04 | — | 0 | [C01] |
+
+Resultado: **10 comparaciones** entre códigos de ventas. En la única coincidencia se llama una vez a `includes`. El arreglo de recurrentes estaba vacío, por lo que esa llamada no compara ningún elemento. Para n ventas, el total entre ventas es (n − 1) + (n − 2) + … + 1 = n(n − 1)/2.
+
+### Tiempos medidos
+
+Se usó Node.js v26.13.0. Para cada tamaño se generó un arreglo y se cronometraron tres ejecuciones sobre ese mismo arreglo. La tabla muestra la mediana. La generación quedó fuera del cronómetro.
+
+| Ventas (n) | Pares comparados | Mediana (ms) | Veces el tiempo anterior |
+|---:|---:|---:|---:|
+| 1.000 | 499.500 | 13,707 | — |
+| 2.000 | 1.999.000 | 30,767 | 2,24 |
+| 4.000 | 7.998.000 | 107,167 | 3,48 |
+| 8.000 | 31.996.000 | 531,108 | 4,96 |
+| 16.000 | 127.992.000 | 1.972,119 | 3,71 |
+
+Al duplicar n, el número de pares llega casi a cuatro veces el anterior. Los factores de tiempo variaron entre 2,24 y 4,96. Las últimas tres duplicaciones dieron 3,48, 4,96 y 3,71. El reparto de clientes y el costo de buscar en `recurrentes` también afectan esos tiempos.
+
+### Estimación con más ventas
+
+Se usó la mediana de 16.000 ventas y el modelo de pares cuadrático: **tiempo estimado = 1.972,119 ms × (n / 16.000)²**.
+
+| Ventas | Estimación | Medición |
+|---:|---|---|
+| 100.000 | 77,036 s | 128,121 s en una ejecución |
+| 1.000.000 | 7.703,591 s (aprox. 2 h 8 min) | — |
+
+Se ejecutó la prueba de 100.000 porque la estimación inicial era menor a dos minutos. El tiempo real superó esa referencia. La diferencia muestra que la extrapolación a un millón depende de cómo se repitan y ordenen los clientes.
+
+### Costo de `includes`
+
+Los ciclos comparan todos los pares, así que esa parte es Θ(n²). Cuando dos códigos coinciden, `includes` recorre hasta r clientes ya marcados como recurrentes. El peor caso alcanza Θ(n³): si la primera mitad del historial incorpora muchos clientes recurrentes distintos y la segunda mitad pertenece a un mismo cliente, hay Θ(n²) pares de ese último cliente y buscarlo puede tomar Θ(n) pasos por par.
+
+### Conclusión para la gerente
+
+El reporte vuelve a comparar las compras cada vez que busca quién ha comprado más de una vez. Con el volumen que espera el marketplace, esa espera puede pasar de segundos a minutos o incluso horas. Conviene contar las compras de cada cliente en una sola revisión del historial.
+
+Para repetir la prueba, ejecutar `node src/verificar.js` y `node src/medir-recurrentes.js`.

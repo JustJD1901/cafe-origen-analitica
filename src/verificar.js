@@ -43,3 +43,4 @@ comparar("ticket del día con ventas", a.promedioPorVenta(diaConVentas), 55000);
 comparar("día vacío", diaVacio, []);
 comparar("ticket del día vacío", a.promedioPorVenta(diaVacio), 0);
 comparar("datos intactos después del filtro diario", JSON.stringify(ventas), copia);
+comparar("clientes recurrentes del Día 1", a.clientesRecurrentes(ventas), ["C01", "C02", "C03"]);
