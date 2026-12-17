@@ -362,3 +362,34 @@ El informe reúne el conteo de operaciones, el análisis de memoria y los tiempo
 - **Respuesta**: En la bitácora usé la mediana de 16.000 registros y en el informe usé otra corrida con 10.000. Agregué las dos bases y el motivo de la diferencia en la sección de proyección. También anoté que con 100.000 ventas el tiempo real superó el estimado.
 
 Para repetir la medición del informe, ejecutar `node src/medir-informe.js`.
+
+---
+
+## 10. Clientes recurrentes en tiempo lineal (MiniReto 9)
+
+### Método de resolución
+
+| Fase | ¿Qué hice? |
+|---|---|
+| Entender | Recibo un arreglo de ventas y devuelvo los códigos que aparecen en dos o más registros, una sola vez por código. Mantengo el mismo criterio de registros y el mismo resultado que la versión original. Para la equivalencia comparo los arreglos ordenados. |
+| Ejemplos | En el Día 1 deben salir C01, C02 y C03. Con un arreglo vacío o una sola venta no hay recurrentes. En la secuencia de ejemplo C01, C02, C02, C01, el Set encuentra primero C02 y el Map devuelve primero C01. Ambos encuentran los mismos códigos. |
+| Fuerza bruta | El doble ciclo compara n(n − 1)/2 pares. Cuando coinciden los códigos, `includes` revisa los recurrentes ya guardados. Eso puede llevar el peor caso a O(n³), como muestra el MiniReto 6. |
+| Optimizar | En el primer método guardo los códigos vistos y los recurrentes en dos Sets. En el segundo guardo cuántas compras tiene cada código en un Map y selecciono los conteos mayores que uno. |
+| Implementar | `clientesRecurrentesSet` registra cada repetición con `has` y `add`. `comprasPorCliente` actualiza las frecuencias con `has`, `get` y `set`. `clientesRecurrentesMap` recorre las frecuencias. |
+| Probar | Las tres versiones coincidieron después de ordenar los resultados con los 12 registros del Día 1 y con 5.000 ventas sintéticas. También se comprobaron el arreglo vacío, un registro y que el Set no entregue duplicados. |
+
+### Medición comparativa
+
+| Ventas | Original (ms) | Set (ms) | Map (ms) |
+|---:|---:|---:|---:|
+| 1.000 | 9,903 | 0,159 | 0,132 |
+| 10.000 | 1.944,687 | 0,846 | 0,908 |
+| 100.000 | 128.121 (referencia del Día 2) | 12,883 | 10,112 |
+
+Los tiempos del Día 3 son medianas de tres ejecuciones en Node.js v26.13.0. Dentro de cada fila se usó el mismo arreglo para las funciones medidas ese día. La referencia de 100.000 para la versión original fue una ejecución del Día 2 con otro arreglo generado. Se omitió repetirla por su duración. Las dos versiones optimizadas quedaron por debajo de 1.000 ms.
+
+### Intercambio entre tiempo y memoria
+
+La versión con Set recorre n ventas y la de Map recorre n ventas más u códigos distintos, con u ≤ n. Con accesos promedio constantes a estas estructuras, ambas son O(n) en tiempo. Guardan hasta u claves, por lo que su espacio es O(u), hasta O(n). La versión original guardaba solo la lista de recurrentes. Las nuevas versiones también guardan los clientes que aparecieron una sola vez para evitar comparar cada par.
+
+Para reproducir la prueba, ejecutar `node src/medir-optimizacion.js`.

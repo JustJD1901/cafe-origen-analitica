@@ -161,7 +161,35 @@ function clientesRecurrentes(ventas) {
     return recurrentes;
 }
 
+function clientesRecurrentesSet(ventas) {
+    const vistos = new Set();
+    const recurrentes = new Set();
+    for (const { cliente } of ventas) {
+        if (vistos.has(cliente)) recurrentes.add(cliente);
+        vistos.add(cliente);
+    }
+    return [...recurrentes];
+}
+
+function comprasPorCliente(ventas) {
+    const compras = new Map();
+    for (const { cliente } of ventas) {
+        const anteriores = compras.has(cliente) ? compras.get(cliente) : 0;
+        compras.set(cliente, anteriores + 1);
+    }
+    return compras;
+}
+
+function clientesRecurrentesMap(ventas) {
+    const recurrentes = [];
+    for (const [cliente, compras] of comprasPorCliente(ventas)) {
+        if (compras > 1) recurrentes.push(cliente);
+    }
+    return recurrentes;
+}
+
 module.exports = {
+    clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap,
     clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada,
     ventasDelDia, primeraVenta,
     valorVenta, totalVendido, totalUnidades, ventaMayorValor, ventasDeCiudad,
