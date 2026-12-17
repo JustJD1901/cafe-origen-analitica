@@ -18,7 +18,7 @@ function resumen(registros) {
     };
 }
 
-console.log("Café Origen v0.1\n\n1. Resumen general");
+console.log("Café Origen v0.2\n\n1. Resumen general");
 console.table({
     "Todo el período": resumen(ventas),
     "2026-09-01": resumen(a.ventasDelDia(ventas, "2026-09-01")),

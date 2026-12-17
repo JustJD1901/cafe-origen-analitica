@@ -1,4 +1,4 @@
-# Bitácora de Análisis - Café Origen v0.1
+# Bitácora de Análisis - Café Origen v0.2
 
 ## 1. Diccionario de datos (Minirreto 1)
 
@@ -347,3 +347,18 @@ Se incluye la memoria del resultado y de los arreglos intermedios, sin contar el
 Para calcular el total de una ciudad usaría `totalCiudadUnaPasada` en el motor. El ciclo deja juntos la condición y el acumulador, y la memoria adicional se mantiene constante al crecer el historial. Conservo `totalCiudadCadena` para reproducir la comparación. El reporte que devuelve el total de todas las ciudades usa `totalPorCiudad`.
 
 Para repetir la comparación, ejecutar `node src/medir-ciudad.js`.
+
+---
+
+## 9. Informe de rendimiento (MiniReto 8)
+
+### Evidencia y prioridad
+
+El informe reúne el conteo de operaciones, el análisis de memoria y los tiempos en milisegundos para 10.000 ventas. En esa prueba, `clientesRecurrentes` tomó 911,496 ms de mediana. Es la primera función que conviene mejorar porque compara todos los pares de registros y vuelve a buscar códigos de clientes ya vistos.
+
+### Observación simulada de revisión
+
+- **Observación**: La proyección para un millón de ventas cambia entre la bitácora y el informe. Sería útil indicar de qué medición sale cada número.
+- **Respuesta**: En la bitácora usé la mediana de 16.000 registros y en el informe usé otra corrida con 10.000. Agregué las dos bases y el motivo de la diferencia en la sección de proyección. También anoté que con 100.000 ventas el tiempo real superó el estimado.
+
+Para repetir la medición del informe, ejecutar `node src/medir-informe.js`.
