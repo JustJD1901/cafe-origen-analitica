@@ -8,9 +8,10 @@ function normalizarCiudad(ciudad) {
     return ciudad.trim().normalize("NFC").toLowerCase();
 }
 
-function totalVendido(ventas) {
+function totalVendido(ventas, contador) {
     let total = 0;
     for (const venta of ventas) {
+        if (contador) contador.operaciones += 2; // Visita y comparación de cantidad.
         if (venta.cantidad > 0) total += valorVenta(venta);
     }
     return total;
@@ -24,13 +25,24 @@ function totalUnidades(ventas) {
     return unidades;
 }
 
-function ventaMayorValor(ventas) {
+function ventaMayorValor(ventas, contador) {
     let mayor = null;
     for (const venta of ventas) {
+        if (contador) contador.operaciones += 2; // Visita y comparación de cantidad.
         if (venta.cantidad <= 0) continue;
+
+        if (contador) {
+            contador.operaciones++; // Comparación con null.
+            if (mayor !== null) contador.operaciones++; // Comparación de valores.
+        }
         if (mayor === null || valorVenta(venta) > valorVenta(mayor)) mayor = venta;
     }
     return mayor;
+}
+
+function primeraVenta(ventas, contador) {
+    if (contador) contador.operaciones++; // Una lectura por índice.
+    return ventas[0];
 }
 
 function ventasDeCiudad(ventas, ciudad) {
@@ -50,17 +62,23 @@ function promedioPorVenta(ventas) {
     return numeroVentas === 0 ? 0 : totalVendido(ventas) / numeroVentas;
 }
 
-function ventasValidas(ventas) {
-    return ventas.filter(venta => venta.cantidad > 0);
+function ventasValidas(ventas, contador) {
+    return ventas.filter(venta => {
+        if (contador) contador.operaciones += 2; // Visita y comparación de cantidad.
+        return venta.cantidad > 0;
+    });
 }
 
-function resumenVentas(ventas) {
-    return ventasValidas(ventas).map(venta => ({
-        id: venta.id,
-        producto: venta.producto,
-        ciudad: normalizarCiudad(venta.ciudad),
-        total: valorVenta(venta)
-    }));
+function resumenVentas(ventas, contador) {
+    return ventasValidas(ventas, contador).map(venta => {
+        if (contador) contador.operaciones++; // Visita al registro válido.
+        return {
+            id: venta.id,
+            producto: venta.producto,
+            ciudad: normalizarCiudad(venta.ciudad),
+            total: valorVenta(venta)
+        };
+    });
 }
 
 function totalVendidoM(ventas) {
@@ -76,8 +94,9 @@ function ventasPorCiudadM(ventas, ciudad) {
     return totalVendidoM(ventas.filter(venta => normalizarCiudad(venta.ciudad) === buscada));
 }
 
-function totalPorCiudad(ventas) {
-    return resumenVentas(ventas).reduce((totales, venta) => {
+function totalPorCiudad(ventas, contador) {
+    return resumenVentas(ventas, contador).reduce((totales, venta) => {
+        if (contador) contador.operaciones += 2; // Visita y comprobación de clave (??).
         totales[venta.ciudad] = (totales[venta.ciudad] ?? 0) + venta.total;
         return totales;
     }, Object.create(null));
@@ -110,7 +129,7 @@ function ventasDelDia(ventas, fecha) {
 }
 
 module.exports = {
-    ventasDelDia,
+    ventasDelDia, primeraVenta,
     valorVenta, totalVendido, totalUnidades, ventaMayorValor, ventasDeCiudad,
     promedioPorVenta, ventasValidas, resumenVentas, totalVendidoM, unidadesVendidasM,
     ventasPorCiudadM, totalPorCiudad, unidadesPorProducto, valorPorProducto, topProductosPorValor

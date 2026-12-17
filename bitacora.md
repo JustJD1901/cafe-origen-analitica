@@ -205,3 +205,31 @@ El ranking ordena una copia por ingreso descendente y toma los primeros k. Con l
 Estas reproducciones usan entradas de prueba y expresiones aisladas. El conjunto original ya trae la variante en minúsculas de Medellín. El verificador conserva ambos casos de regresión.
 
 Para reproducir las comprobaciones, ejecutar `node src/verificar.js`. Para ver los resultados con formato en pesos, ejecutar `node src/reporte.js`.
+
+---
+
+## 6. Conteo de operaciones (MiniReto 5)
+
+### Predicción antes de ejecutar
+
+Antes de medir, espero que multiplicar n por 10 multiplique por 10 las visitas y comparaciones de `totalVendido` y `totalPorCiudad`. Para `ventaMayorValor` espero un factor cercano a 10 porque la primera venta válida fija el máximo y todavía no se compara con otra. `primeraVenta` hará una sola lectura, aunque el arreglo crezca.
+
+### Prueba con cuatro tamaños
+
+| Ventas (n) | `totalVendido` | `ventaMayorValor` | `totalPorCiudad` | `primeraVenta` |
+|---:|---:|---:|---:|---:|
+| 100 | 200 | 399 | 500 | 1 |
+| 1.000 | 2.000 | 3.999 | 5.000 | 1 |
+| 10.000 | 20.000 | 39.999 | 50.000 | 1 |
+| 100.000 | 200.000 | 399.999 | 500.000 | 1 |
+
+El generador toma las fechas, ciudades, productos y precios de `datos.js`. Los pedidos son sintéticos. La cantidad va de 1 a 5 y el código del cliente se escoge entre 1 y ⌊n/3⌋, con un mínimo de un código cuando hay menos de tres ventas.
+
+| Función | ¿Qué cuenta el programa? | ¿Coincide con la predicción? | Tiempo |
+|---|---|---|---|
+| `totalVendido` | Una visita y una comparación de cantidad por venta. Son 2n operaciones. | Sí. El conteo se multiplica por 10. | O(n) |
+| `ventaMayorValor` | Una visita, una comparación de cantidad, una comprobación de máximo vacío y, desde la segunda venta válida, una comparación de valores. Con este generador son 4n − 1. | Sí. El factor se acerca a 10. | O(n) |
+| `totalPorCiudad` | Filtrar cuenta una visita y una comparación. Resumir cuenta una visita. Agrupar cuenta una visita y la comprobación `??` de cada clave. Como todas las ventas generadas son válidas, son 5n. | Sí. El conteo se multiplica por 10. | O(n) |
+| `primeraVenta` | Una lectura de `ventas[0]`. | Sí. El conteo se queda en 1. | O(1) |
+
+Para repetir la prueba, ejecutar `node src/medir.js`. Los conteos registran visitas y comprobaciones del algoritmo. El tiempo de consola se analiza en el siguiente minirreto.
