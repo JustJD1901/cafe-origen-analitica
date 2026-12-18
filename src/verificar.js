@@ -66,3 +66,19 @@ comparar("producto estrella sin ventas válidas", a.productoEstrellaPorCiudad([v
 comparar("primer cliente único", a.primerClienteUnico(ventas), "C04");
 comparar("primer cliente único con arreglo vacío", a.primerClienteUnico([]), null);
 comparar("primer cliente único con todos repetidos", a.primerClienteUnico([ventas[0], ventas[3]]), null);
+
+const septiembre = require("./ventas-diarias");
+comparar("racha de septiembre", a.mejorSemana(septiembre, 7), a.mejorSemanaBruta(septiembre, 7));
+comparar("primer inicio si hay empate", a.mejorSemana([2, 1, 2], 2), { total: 3, diaInicio: 1 });
+comparar("k superior al historial", a.mejorSemana([1, 2], 7), null);
+comparar("k igual a cero", a.mejorSemanaBruta([1, 2], 0), null);
+const catalogoOriginal = JSON.stringify(catalogo);
+comparar("presupuesto 100.000", a.parMasCercano(catalogo, 100000), {
+    productos: ["Filtros de papel x100", "Origen Huila 1 kg"], total: 97000
+});
+comparar("presupuesto 140.000", a.parMasCercano(catalogo, 140000), {
+    productos: ["Origen Sierra 500 g", "Prensa francesa"], total: 140000
+});
+comparar("presupuesto insuficiente", a.parMasCercano(catalogo, 40000), null);
+comparar("catálogo vacío para presupuesto", a.parMasCercano([], 100000), null);
+comparar("orden y contenido del catálogo", JSON.stringify(catalogo), catalogoOriginal);

@@ -439,3 +439,56 @@ El primer cliente con una sola compra válida fue **C04**. Se contó cuántas ve
 | `primerClienteUnico` | O(n) | O(u) | Cuenta clientes y revisa el arreglo en orden hasta la primera aparición única. u es el número de clientes distintos. |
 
 Para comprobar estos resultados y los casos borde, ejecutar `node src/verificar.js`.
+
+---
+
+## 12. La mejor racha y el presupuesto exacto (MiniReto 11)
+
+### Primeras tres ventanas de septiembre
+
+Los datos de septiembre vienen de Moodle y están en miles de pesos. Para una ventana de siete días se suma la primera completa. Luego se resta el día que salió y se suma el que entró.
+
+| Ventana | Días incluidos | Cálculo | Total en miles de pesos |
+|---|---|---|---:|
+| 1 | 1 a 7 | 320 + 410 + 280 + 390 + 510 + 620 + 700 | 3.230 |
+| 2 | 2 a 8 | 3.230 − 320 + 300 | 3.210 |
+| 3 | 3 a 9 | 3.210 − 410 + 290 | 3.090 |
+
+La mejor semana empezó el **24 de septiembre** y terminó el día 30. Sumó **3.670.000 pesos**. En un empate se conserva la primera fecha de inicio. Con k fuera de 1 a la cantidad de días, ambas versiones devuelven `null`.
+
+### Prueba de fuerza bruta frente a ventana deslizante
+
+| Datos | Inicio devuelto por ambas | Total en miles de pesos | Bruta (ms) | Ventana (ms) |
+|---|---:|---:|---:|---:|
+| Septiembre, 30 días | 24 | 3.670 | 0,008157 | 0,003186 |
+| 100.000 días generados | 41.956 | 4.741 | 1,021964 | 0,310442 |
+
+Se usó k = 7 y el mismo arreglo para las dos funciones. Cada tiempo es la mediana de cinco muestras con 100 llamadas por muestra, expresada por llamada. La fila sintética corresponde a una ejecución real. El inicio y el total cambian al volver a generar el arreglo.
+
+### Traza del presupuesto de 100.000 pesos
+
+| Precio izquierdo | Precio derecho | Suma | Movimiento |
+|---:|---:|---:|---|
+| 18.000 | 120.000 | 138.000 | Bajar el derecho: la suma supera el presupuesto. |
+| 18.000 | 95.000 | 113.000 | Bajar el derecho: aún supera el presupuesto. |
+| 18.000 | 79.000 | 97.000 | Guardar el mejor par y subir el izquierdo para buscar una suma mayor. |
+| 26.000 | 79.000 | 105.000 | Bajar el derecho porque supera el presupuesto. |
+| 26.000 | 45.000 | 71.000 | Subir el izquierdo. La suma cabe, pero queda por debajo de la mejor. |
+| 35.000 | 45.000 | 80.000 | Subir el izquierdo para intentar mejorar. |
+| 42.000 | 45.000 | 87.000 | Subir el izquierdo. Los punteros se encuentran y termina la búsqueda. |
+
+Si la suma supera el presupuesto, mantener el precio derecho y aumentar el izquierdo solo haría crecer la suma. Si la suma cabe, mover el derecho a un precio menor con el mismo izquierdo tampoco mejora lo que ya se evaluó.
+
+| Presupuesto | Mejor par | Suma |
+|---:|---|---:|
+| 100.000 | Filtros de papel x100 + Origen Huila 1 kg | 97.000 |
+| 140.000 | Origen Sierra 500 g + Prensa francesa | 140.000 |
+| 40.000 | `null` | — |
+
+| Función | Tiempo | Espacio | Justificación |
+|---|---|---|---|
+| `mejorSemanaBruta` | O((n − k + 1) × k) | O(1) | Recalcula k sumas por ventana. Con k fijo en 7 también crece linealmente en n, con más trabajo por ventana. |
+| `mejorSemana` | O(n) | O(1) | Suma los primeros k días y hace una resta y una suma por desplazamiento. |
+| `parMasCercano` | O(p log p) | O(p) | Copia y ordena p productos. Cada paso acerca los dos punteros y el recorrido posterior es O(p). |
+
+Para reproducir la comparación, ejecutar `node src/medir-semana.js` y `node src/verificar.js`.

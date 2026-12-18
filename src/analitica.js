@@ -251,7 +251,58 @@ function primerClienteUnico(ventas) {
     return null;
 }
 
+function mejorSemanaBruta(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) return null;
+
+    let mejor = { total: -Infinity, diaInicio: 1 };
+    for (let inicio = 0; inicio + k <= dias.length; inicio++) {
+        let total = 0;
+        for (let i = inicio; i < inicio + k; i++) total += dias[i];
+        if (total > mejor.total) mejor = { total, diaInicio: inicio + 1 };
+    }
+    return mejor;
+}
+
+function mejorSemana(dias, k) {
+    if (!Number.isInteger(k) || k < 1 || k > dias.length) return null;
+
+    let total = 0;
+    for (let i = 0; i < k; i++) total += dias[i];
+
+    let mejor = { total, diaInicio: 1 };
+    for (let i = k; i < dias.length; i++) {
+        total += dias[i] - dias[i - k];
+        if (total > mejor.total) mejor = { total, diaInicio: i - k + 2 };
+    }
+    return mejor;
+}
+
+function parMasCercano(precios, presupuesto) {
+    const ordenados = [...precios].sort((a, b) => a.precio - b.precio);
+    let izquierda = 0;
+    let derecha = ordenados.length - 1;
+    let mejor = null;
+
+    while (izquierda < derecha) {
+        const primero = ordenados[izquierda];
+        const segundo = ordenados[derecha];
+        const total = primero.precio + segundo.precio;
+
+        if (total > presupuesto) {
+            derecha--;
+        } else {
+            if (mejor === null || total > mejor.total) {
+                mejor = { productos: [primero.producto, segundo.producto], total };
+            }
+            if (total === presupuesto) return mejor;
+            izquierda++;
+        }
+    }
+    return mejor;
+}
+
 module.exports = {
+    mejorSemanaBruta, mejorSemana, parMasCercano,
     comboRegaloBruto, comboRegalo, productoEstrellaPorCiudad, primerClienteUnico,
     clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap,
     clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada,
