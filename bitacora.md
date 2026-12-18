@@ -393,3 +393,49 @@ Los tiempos del Día 3 son medianas de tres ejecuciones en Node.js v26.13.0. Den
 La versión con Set recorre n ventas y la de Map recorre n ventas más u códigos distintos, con u ≤ n. Con accesos promedio constantes a estas estructuras, ambas son O(n) en tiempo. Guardan hasta u claves, por lo que su espacio es O(u), hasta O(n). La versión original guardaba solo la lista de recurrentes. Las nuevas versiones también guardan los clientes que aparecieron una sola vez para evitar comparar cada par.
 
 Para reproducir la prueba, ejecutar `node src/medir-optimizacion.js`.
+
+---
+
+## 11. Combos de regalo y frecuencias (MiniReto 10)
+
+El catálogo de ocho productos y sus precios en pesos vienen de la rúbrica de Moodle. Cada posición corresponde a un producto distinto.
+
+### Comprobación de combos
+
+| Valor de la tarjeta | Resultado de las dos versiones |
+|---:|---|
+| 87.000 | Origen Huila 500 g + Origen Sierra 500 g |
+| 61.000 | Origen Nariño 250 g + Taza de cerámica |
+| 40.000 | `null`. Los dos precios más bajos suman 44.000. |
+
+**Traza con 87.000 pesos**
+
+| Producto que entra | Precio | Complemento | Precios ya guardados | Acción |
+|---|---:|---:|---|---|
+| Origen Nariño 250 g | 26.000 | 61.000 | Vacío | Guardar 26.000. |
+| Origen Huila 500 g | 42.000 | 45.000 | 26.000 | Guardar 42.000. |
+| Origen Sierra 500 g | 45.000 | 42.000 | 26.000, 42.000 | Devolver Huila y Sierra. |
+
+Buscar el complemento antes de guardar el producto actual impide usar la misma posición dos veces. Si dos pares sirven, la versión optimizada devuelve el primero que completa al recorrer el catálogo.
+
+### Frecuencias en las ventas del Día 1
+
+| Ciudad | Producto estrella | Veces |
+|---|---|---:|
+| Medellín | Origen Huila 500 g | 2 |
+| Bogotá | Origen Nariño 250 g | 3 |
+| Cali | Prensa francesa | 1 |
+| Pereira | Origen Huila 500 g | 1 |
+
+Se cuentan registros con cantidad positiva. Un registro con tres unidades aporta una aparición. Si hay empate, gana el producto que apareció primero en una venta válida de esa ciudad. En Cali, Prensa francesa y Origen Sierra tienen una aparición cada uno. Prensa francesa apareció primero.
+
+El primer cliente con una sola compra válida fue **C04**. Se contó cuántas veces aparece cada código y el segundo recorrido siguió el orden original del arreglo. Un historial vacío o sin clientes únicos devuelve `null`.
+
+| Función | Tiempo | Espacio | ¿Por qué? |
+|---|---|---|---|
+| `comboRegaloBruto` | O(p²) | O(1) | Puede tener que probar todos los pares del catálogo. |
+| `comboRegalo` | O(p) | O(p) | Recorre p productos una vez y busca el complemento en el Map. |
+| `productoEstrellaPorCiudad` | O(n) | O(n) | Cuenta n ventas y revisa como máximo n pares de ciudad y producto. |
+| `primerClienteUnico` | O(n) | O(u) | Cuenta clientes y revisa el arreglo en orden hasta la primera aparición única. u es el número de clientes distintos. |
+
+Para comprobar estos resultados y los casos borde, ejecutar `node src/verificar.js`.

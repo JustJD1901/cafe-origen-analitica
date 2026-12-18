@@ -44,3 +44,25 @@ comparar("día vacío", diaVacio, []);
 comparar("ticket del día vacío", a.promedioPorVenta(diaVacio), 0);
 comparar("datos intactos después del filtro diario", JSON.stringify(ventas), copia);
 comparar("clientes recurrentes del Día 1", a.clientesRecurrentes(ventas), ["C01", "C02", "C03"]);
+
+const catalogo = require("./catalogo");
+for (const [valor, esperado] of [
+    [87000, ["Origen Huila 500 g", "Origen Sierra 500 g"]],
+    [61000, ["Origen Nariño 250 g", "Taza de cerámica"]],
+    [40000, null]
+]) {
+    comparar("combo bruto · " + valor, a.comboRegaloBruto(catalogo, valor), esperado);
+    comparar("combo optimizado · " + valor, a.comboRegalo(catalogo, valor), esperado);
+}
+comparar("combo vacío", a.comboRegalo([], 87000), null);
+comparar("el combo requiere dos productos", a.comboRegalo([catalogo[0]], 52000), null);
+comparar("producto estrella por ciudad", Object.fromEntries(a.productoEstrellaPorCiudad(ventas)), {
+    "medellín": "Origen Huila 500 g",
+    "bogotá": "Origen Nariño 250 g",
+    "cali": "Prensa francesa",
+    "pereira": "Origen Huila 500 g"
+});
+comparar("producto estrella sin ventas válidas", a.productoEstrellaPorCiudad([ventas[7]]).size, 0);
+comparar("primer cliente único", a.primerClienteUnico(ventas), "C04");
+comparar("primer cliente único con arreglo vacío", a.primerClienteUnico([]), null);
+comparar("primer cliente único con todos repetidos", a.primerClienteUnico([ventas[0], ventas[3]]), null);

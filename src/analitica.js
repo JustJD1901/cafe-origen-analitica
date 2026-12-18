@@ -188,7 +188,71 @@ function clientesRecurrentesMap(ventas) {
     return recurrentes;
 }
 
+function comboRegaloBruto(catalogo, valor) {
+    for (let i = 0; i < catalogo.length; i++) {
+        for (let j = i + 1; j < catalogo.length; j++) {
+            const primero = catalogo[i];
+            const segundo = catalogo[j];
+            if (primero.precio + segundo.precio === valor) {
+                return [primero.producto, segundo.producto];
+            }
+        }
+    }
+    return null;
+}
+
+function comboRegalo(catalogo, valor) {
+    const vistosPorPrecio = new Map();
+    for (const { producto, precio } of catalogo) {
+        const complemento = valor - precio;
+        if (vistosPorPrecio.has(complemento)) {
+            return [vistosPorPrecio.get(complemento), producto];
+        }
+        if (!vistosPorPrecio.has(precio)) vistosPorPrecio.set(precio, producto);
+    }
+    return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+    const productosPorCiudad = new Map();
+    for (const venta of ventas) {
+        if (venta.cantidad <= 0) continue;
+        const ciudad = normalizarCiudad(venta.ciudad);
+        if (!productosPorCiudad.has(ciudad)) productosPorCiudad.set(ciudad, new Map());
+
+        const frecuencias = productosPorCiudad.get(ciudad);
+        frecuencias.set(venta.producto, (frecuencias.get(venta.producto) ?? 0) + 1);
+    }
+
+    const estrellas = new Map();
+    for (const [ciudad, frecuencias] of productosPorCiudad) {
+        let mayor = 0;
+        let estrella;
+        for (const [producto, veces] of frecuencias) {
+            if (veces > mayor) {
+                mayor = veces;
+                estrella = producto;
+            }
+        }
+        estrellas.set(ciudad, estrella);
+    }
+    return estrellas;
+}
+
+function primerClienteUnico(ventas) {
+    const frecuencias = new Map();
+    for (const { cliente, cantidad } of ventas) {
+        if (cantidad > 0) frecuencias.set(cliente, (frecuencias.get(cliente) ?? 0) + 1);
+    }
+
+    for (const { cliente, cantidad } of ventas) {
+        if (cantidad > 0 && frecuencias.get(cliente) === 1) return cliente;
+    }
+    return null;
+}
+
 module.exports = {
+    comboRegaloBruto, comboRegalo, productoEstrellaPorCiudad, primerClienteUnico,
     clientesRecurrentesSet, comprasPorCliente, clientesRecurrentesMap,
     clientesRecurrentes, totalCiudadCadena, totalCiudadUnaPasada,
     ventasDelDia, primeraVenta,
